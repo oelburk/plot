@@ -180,7 +180,7 @@ export function exportReport(
     }
   }
 
-  const tag = (d: Discipline) => `<span class="tag" style="color:${discColor(d.hue)};background:${discTint(d.hue)}">${esc(d.tag)}</span>`;
+  const tag = (d: Discipline) => `<span class="tag" style="color:${esc(discColor(d.hue))};background:${esc(discTint(d.hue))}">${esc(d.tag)}</span>`;
   const groups = groupByDiscipline(tasks, disciplines);
   const sinceLabel = wdm(since);
 
@@ -214,7 +214,7 @@ export function exportReport(
     .join('');
 
   const chip = (key: string, label: string, n: number, color = '') =>
-    `<button class="chip" data-filter="${esc(key)}" aria-pressed="${key === 'all'}">${color && `<i class="dot" style="background:${color};border-radius:50%;width:6px;height:6px"></i>`}${esc(label)}<span class="n">${n}</span></button>`;
+    `<button class="chip" data-filter="${esc(key)}" aria-pressed="${key === 'all'}">${color && `<i class="dot" style="background:${esc(color)};border-radius:50%;width:6px;height:6px"></i>`}${esc(label)}<span class="n">${n}</span></button>`;
   const count4 = [
     ['Done', count('Marked', DONE), 'var(--done)'],
     ['Started', count('Marked', DOING), 'var(--doing)'],
@@ -251,7 +251,7 @@ export function exportReport(
     <div class="discs">${groups
       .map((g) => {
         const s = stats(g.tasks);
-        return `<div><div class="disc-top">${tag(g.d)}<span>${esc(g.d.name)}</span><span class="p">${s.pct}%</span></div><div class="thin"><span style="width:${s.pct}%;background:${discColor(g.d.hue)}"></span></div><div class="disc-sub">${s.done} of ${s.total} done</div></div>`;
+        return `<div><div class="disc-top">${tag(g.d)}<span>${esc(g.d.name)}</span><span class="p">${s.pct}%</span></div><div class="thin"><span style="width:${s.pct}%;background:${esc(discColor(g.d.hue))}"></span></div><div class="disc-sub">${s.done} of ${s.total} done</div></div>`;
       })
       .join('')}</div>
   </section>

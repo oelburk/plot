@@ -39,6 +39,17 @@ describe('exportReport', () => {
     expect(html).toContain('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;');
   });
 
+  it('escapes discipline codes, tags, names and hues in attributes', () => {
+    const evil = '"><img src=x onerror=alert(1)>';
+    const p = project();
+    p.epics[0].tasks[0].d = evil;
+    p.epics[0].tasks[1].d = 'X';
+    const disciplines = [{ code: 'X', tag: evil, name: evil, hue: evil as unknown as number }];
+    const html = exportReport(p, disciplines, { since, includeNotes: false, now });
+    expect(html).not.toContain(evil);
+    expect(html).not.toContain('<img');
+  });
+
   it('shows the same percentages as stats()', () => {
     const p = project();
     const html = report(p);
