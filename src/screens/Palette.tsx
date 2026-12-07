@@ -27,6 +27,7 @@ export function Palette() {
   const disciplines = useStore((s) => s.disciplines);
   const view = useStore((s) => s.view);
   const focus = useStore((s) => s.focus);
+  const screen = useStore((s) => s.screen);
   const project = useStore(currentProject);
   const { patch, go, addTask } = useStore.getState();
   const [q, setQ] = useState('');
@@ -68,7 +69,7 @@ export function Palette() {
         close();
       },
     },
-    ...(project
+    ...(screen === 'project' && project
       ? [
           {
             group: 'Actions',
