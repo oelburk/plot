@@ -103,7 +103,8 @@ const only = document.getElementById('changed');
 const controls = document.getElementById('controls');
 let filter = 'all';
 function apply() {
-  let any = false;
+  const on = filter !== 'all' || only.checked;
+  let any = !on;
   for (const ep of $('details.epic')) {
     let n = 0;
     for (const t of $('.task', ep)) {
@@ -111,7 +112,7 @@ function apply() {
       t.hidden = !show;
       n += show;
     }
-    ep.hidden = !n;
+    ep.hidden = on && !n;
     any ||= n > 0;
   }
   document.getElementById('empty').hidden = any;
@@ -264,7 +265,7 @@ export function exportReport(
   <div class="controls" id="controls" hidden>
     ${chip('all', 'All', tasks.length)}${groups.map((g) => chip(g.d.code, g.d.name, g.tasks.length, discColor(g.d.hue))).join('')}
     <span class="spacer"></span>
-    <label class="switch"><input type="checkbox" id="changed"> Only changed since ${dm(since)}</label>
+    <label class="switch"><input type="checkbox" id="changed" autocomplete="off"> Only changed since ${dm(since)}</label>
     <button class="link" id="expand">Expand all</button>
     <button class="link" id="collapse">Collapse all</button>
   </div>
