@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ArrowRight, Download, LayoutGrid, Plus, Settings as SettingsIcon } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Download, FileText, LayoutGrid, Plus, Settings as SettingsIcon } from 'lucide-react';
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Modal } from '../components/Modal';
 import { DisciplineTag, Kbd } from '../components/ui';
@@ -68,6 +68,20 @@ export function Palette() {
         close();
       },
     },
+    ...(project
+      ? [
+          {
+            group: 'Actions',
+            icon: <FileText {...icon} />,
+            label: 'Export project report',
+            run: () => {
+              close();
+              // opening in the next frame lets the palette hand focus back to its opener before the modal captures it
+              requestAnimationFrame(() => patch({ overlay: 'report' }));
+            },
+          },
+        ]
+      : []),
     { group: 'Actions', icon: <SettingsIcon {...icon} />, label: 'Settings', run: () => go('settings') },
     ...projects.map((p) => ({
       group: 'Projects',

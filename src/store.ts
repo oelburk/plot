@@ -9,7 +9,7 @@ import {
 import sample from './sample-data.json';
 
 export type Screen = 'home' | 'project' | 'settings';
-export type Overlay = 'none' | 'new' | 'palette' | 'edit' | 'transfer';
+export type Overlay = 'none' | 'new' | 'palette' | 'edit' | 'transfer' | 'report';
 export type Drag = { kind: 'epic' | 'task'; id: string };
 export type DropPos = 'before' | 'after' | 'in';
 

@@ -1,4 +1,4 @@
-import { History, Pencil } from 'lucide-react';
+import { FileText, History, Pencil } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { InlineEdit } from '../components/InlineEdit';
@@ -90,6 +90,10 @@ function TopBar({ p }: { p: Project }) {
         <button type="button" onClick={() => patch({ overlay: 'edit' })} className={secondary}>
           <Pencil size={12} strokeWidth={1.5} />
           Edit project
+        </button>
+        <button type="button" onClick={() => patch({ overlay: 'report' })} className={secondary}>
+          <FileText size={12} strokeWidth={1.5} />
+          Export report…
         </button>
         <button type="button" onClick={() => patch({ addingEpic: true })} className={btn.primary}>
           + Epic
