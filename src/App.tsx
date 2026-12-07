@@ -3,6 +3,7 @@ import { Sidebar } from './components/Sidebar';
 import { Toast } from './components/Toast';
 import { focusSoon, isImeKey } from './lib/focus';
 import { EditProject } from './screens/EditProject';
+import { ExportReport } from './screens/ExportReport';
 import { Home } from './screens/Home';
 import { NewProject } from './screens/NewProject';
 import { Palette } from './screens/Palette';
@@ -43,6 +44,7 @@ export default function App() {
       {overlay === 'new' && <NewProject />}
       {overlay === 'edit' && <EditProject />}
       {overlay === 'transfer' && <TransferTask />}
+      {overlay === 'report' && <ExportReport />}
       <Toast />
     </div>
   );
