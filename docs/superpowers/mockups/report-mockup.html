@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas portal relaunch · Project report</title>
+<style>
+  :root {
+    --app: #0e0f12; --card: #131418; --inset: #0b0c0f; --raised: #1a1b20; --line: #22232a;
+    --fg: #ececee; --sub: #c4c5cb; --secondary: #a1a2aa; --muted: #7d7e86; --faint: #6f7078; --dim: #45464d;
+    --done: oklch(0.8 0.14 150); --doing: oklch(0.82 0.13 80); --todo: #2a2b31; --closed: #5f6068;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--app); color: var(--fg); font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+  .eyebrow { color: var(--faint); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 6px 0 4px; }
+  .desc { color: var(--secondary); margin: 0; font-size: 14px; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin-top: 22px; }
+  .card h2 { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 14px; }
+
+  .head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .pct { font-size: 46px; font-weight: 500; letter-spacing: -.03em; line-height: 1; }
+  .pct small { font-size: 20px; color: var(--muted); }
+  .legend { margin-left: auto; display: flex; gap: 16px; color: var(--secondary); font-size: 12px; }
+  .legend b { color: var(--fg); font-weight: 500; margin-left: 4px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  .bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--todo); }
+  .bar span:nth-child(1) { background: var(--done); } .bar span:nth-child(2) { background: var(--doing); }
+  .big-bar { height: 8px; margin-top: 18px; }
+
+  .discs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .disc-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .disc-top .p { margin-left: auto; font-weight: 500; }
+  .disc-sub { color: var(--faint); font-size: 11.5px; margin-top: 6px; }
+  .thin { height: 3px; border-radius: 2px; background: var(--todo); overflow: hidden; }
+  .thin span { display: block; height: 100%; }
+  .tag { font: 500 10px ui-monospace, monospace; padding: 2px 5px; border-radius: 4px; letter-spacing: .03em; }
+
+  .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .count { background: var(--inset); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .count b { display: block; font-size: 22px; font-weight: 500; }
+  .count span { color: var(--muted); font-size: 12px; }
+  .feed { margin: 0; padding: 0; list-style: none; }
+  .feed .day { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 6px; }
+  .feed .day:first-child { margin-top: 0; }
+  .feed li.item { display: flex; gap: 10px; padding: 5px 0; color: var(--sub); }
+  .feed .t { color: var(--faint); width: 44px; flex: none; }
+  .feed q { color: var(--fg); quotes: '"' '"'; }
+
+  .controls { position: sticky; top: 0; z-index: 2; background: var(--app); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 0; margin-top: 18px; }
+  .chip { background: transparent; color: var(--secondary); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--raised); color: var(--fg); border-color: #33343c; }
+  .chip .n { color: var(--faint); margin-left: 4px; font-family: ui-monospace, monospace; font-size: 10.5px; }
+  .spacer { flex: 1; }
+  .switch { display: flex; align-items: center; gap: 8px; color: var(--secondary); font-size: 12px; cursor: pointer; user-select: none; }
+  .switch input { accent-color: oklch(0.78 0.1 250); }
+  .link { background: none; border: 0; color: var(--secondary); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 2px; }
+  .link:hover { color: var(--fg); }
+
+  .epics { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
+  details.epic + details.epic { border-top: 1px solid var(--line); }
+  details.epic > summary { list-style: none; display: grid; grid-template-columns: 14px 26px 1fr 160px 44px; align-items: center; gap: 10px; padding: 14px 20px; cursor: pointer; }
+  details.epic > summary::-webkit-details-marker { display: none; }
+  details.epic > summary::before { content: '▸'; display: inline-block; color: var(--muted); font-size: 13px; line-height: 1; transition: transform .15s; }
+  details.epic[open] > summary::before { transform: rotate(90deg); }
+  .idx { color: var(--dim); font-size: 11px; }
+  .ename { font-size: 14.5px; font-weight: 500; }
+  .ename small { color: var(--faint); font-weight: 400; font-size: 12px; margin-left: 8px; }
+  .epct { text-align: right; font-weight: 500; }
+  .tasks { margin: 0; padding: 0 20px 14px 70px; list-style: none; }
+  .task { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: start; padding: 7px 0; border-top: 1px solid #1a1b20; }
+  .task .tag { display: inline-block; width: 34px; text-align: center; padding: 2px 0; }
+  .task .title { color: var(--sub); }
+  .task.s2 .title, .task.s3 .title { color: var(--muted); }
+  .task.s3 .title { text-decoration: line-through; }
+  .status { font-size: 11.5px; color: var(--secondary); white-space: nowrap; }
+  .status i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; border: 1.5px solid var(--muted); vertical-align: 0; }
+  .s1 .status i { border-color: var(--doing); background: color-mix(in oklch, var(--doing) 35%, transparent); }
+  .s2 .status i { border-color: var(--done); background: var(--done); }
+  .s3 .status i { border-color: var(--closed); background: var(--closed); }
+  .changed { display: inline-block; margin-left: 8px; font-size: 11px; color: oklch(0.78 0.1 250); background: oklch(0.78 0.1 250 / 0.12); border-radius: 4px; padding: 1px 6px; }
+  .notes { grid-column: 2 / 4; color: var(--muted); font-size: 12px; margin-top: -2px; white-space: pre-wrap; }
+  .comment { grid-column: 2 / 4; color: var(--muted); font-size: 12px; border-left: 2px solid var(--line); padding-left: 10px; }
+  .comment time { color: var(--faint); margin-right: 6px; }
+  .empty { color: var(--faint); padding: 24px; text-align: center; }
+  [hidden] { display: none !important; }
+  footer { color: var(--dim); font-size: 11.5px; text-align: center; margin-top: 36px; }
+  @media (max-width: 640px) {
+    .counts { grid-template-columns: repeat(2, 1fr); }
+    details.epic > summary { grid-template-columns: 14px 1fr 44px; }
+    details.epic > summary .idx, details.epic > summary .bar { display: none; }
+    .tasks { padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Plot · Project report</div>
+  <h1>Atlas portal relaunch</h1>
+  <p class="desc">Rebuild of the customer self-service portal: auth, billing and a new design system.</p>
+  <div class="meta">Generated Mon 7 Dec 2026 · Changes since Mon 30 Nov 2026</div>
+
+  <section class="card" id="summary"></section>
+  <section class="card" id="since"></section>
+
+  <div class="controls" id="controls"></div>
+  <div class="epics" id="epics"></div>
+  <section class="card" id="feed"></section>
+
+  <footer>Made with Plot · data as of 7 Dec 2026, 13:40</footer>
+</main>
+
+<script>
+// Mockup only: the real export writes this markup as static HTML, so it reads without JavaScript.
+const DISC = { FE: ['Frontend', 250], BE: ['Backend', 300], UX: ['UI/UX', 20], OT: ['Other', null] };
+const TAG = { FE: 'FE', BE: 'BE', UX: 'UX', OT: 'OTH' };
+const color = (h) => (h == null ? 'oklch(0.80 0.015 260)' : `oklch(0.78 0.1 ${h})`);
+const tint = (h) => (h == null ? 'oklch(0.80 0.015 260 / 0.12)' : `oklch(0.78 0.1 ${h} / 0.14)`);
+const LABEL = ['Not started', 'In progress', 'Done', 'Closed'];
+
+// [status, discipline, title, change?, notes?, comment?]
+const EPICS = [
+  ['Discovery & research', [
+    [2,'UX','Stakeholder interviews',null,'Eight interviews across support, finance and two pilot customers.'],
+    [2,'OT','Audit current portal analytics'], [2,'UX','Competitor teardown'],
+    [2,'BE','Tech stack decision','Done · 1 Dec','Going with the existing Node API plus a new BFF layer.'],
+    [2,'UX','Accessibility baseline audit'], [2,'OT','Define success metrics'],
+    [1,'UX','Journey map: billing flows','Started · 2 Dec'], [0,'UX','Synthesize findings'],
+  ]],
+  ['Design system & UI', [
+    [2,'UX','Tokens: color, type, spacing'], [2,'UX','Component inventory'],
+    [2,'FE','Storybook setup','Done · 4 Dec'], [1,'FE','Build tokens package','Started · 4 Dec'],
+    [1,'UX','Form patterns'], [1,'UX','Table & list patterns'], [0,'UX','Dark mode audit'], [0,'UX','Hand-off specs'],
+  ]],
+  ['Accounts & auth', [
+    [2,'UX','Login screens'], [2,'BE','SSO via OIDC','Done · 3 Dec'],
+    [1,'BE','Session handling','Started · 30 Nov','Refresh tokens rotate on every use.',['3 Dec','Sliding expiry works; still need the revoke-all endpoint.']],
+    [1,'FE','Password reset flow','Started · 3 Dec'], [0,'BE','2FA enrollment API'], [0,'FE','2FA screens'],
+    [0,'BE','Rate limiting'], [3,'BE','Audit log events','Closed · 5 Dec'],
+  ]],
+  ['Billing', [
+    [1,'UX','Billing flows UI','Started · 1 Dec'], [1,'BE','Invoice list API','Started · 4 Dec'],
+    [0,'BE','Invoice PDF rendering'], [0,'BE','Payment method CRUD'], [0,'FE','Billing overview page'],
+    [0,'FE','Invoice detail view'], [0,'FE','Payment form'], [0,'BE','Tax / VAT handling'], [0,'OT','Legal copy review'],
+  ]],
+  ['Launch', [
+    [0,'BE','Data migration script'], [0,'FE','E2E test suite'], [0,'FE','Performance budget'],
+    [0,'FE','Analytics events'], [0,'OT','Help center articles'], [0,'OT','Beta cohort invites'],
+    [0,'OT','Release notes','Added · 5 Dec'],
+  ]],
+];
+
+const FEED = [
+  ['Sat 5 Dec', [['16:12','Added',' Release notes',' to Launch'], ['11:03','Closed',' Audit log events','']]],
+  ['Fri 4 Dec', [['15:40','Started',' Invoice list API',''], ['14:22','Started',' Build tokens package',''], ['10:05','Marked',' Storybook setup',' as done']]],
+  ['Thu 3 Dec', [['17:30','Commented on',' Session handling',''], ['13:11','Started',' Password reset flow',''], ['09:48','Marked',' SSO via OIDC',' as done']]],
+  ['Wed 2 Dec', [['12:20','Started',' Journey map: billing flows','']]],
+  ['Tue 1 Dec', [['16:55','Started',' Billing flows UI',''], ['10:02','Marked',' Tech stack decision',' as done']]],
+  ['Mon 30 Nov', [['15:31','Started',' Session handling','']]],
+];
+
+function stats(ts) {
+  let done = 0, doing = 0, closed = 0;
+  for (const t of ts) t[0] === 2 ? done++ : t[0] === 1 ? doing++ : t[0] === 3 ? closed++ : 0;
+  const total = ts.length - closed;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return { total, done, doing, todo: total - done - doing, pct: done < total ? Math.min(pct, 99) : pct };
+}
+const w = (n, t) => (t ? (n / t) * 100 : 0) + '%';
+const bar = (s, cls = '') => `<div class="bar ${cls}"><span style="width:${w(s.done, s.total)}"></span><span style="width:${w(s.doing, s.total)}"></span></div>`;
+const tag = (d) => `<span class="tag" style="color:${color(DISC[d][1])};background:${tint(DISC[d][1])}">${TAG[d]}</span>`;
+
+const all = EPICS.flatMap((e) => e[1]);
+const S = stats(all);
+
+document.getElementById('summary').innerHTML = `
+  <div class="head">
+    <div class="pct">${S.pct}<small>%</small></div>
+    <div><div style="font-weight:500">Project complete</div><div style="color:var(--muted);font-size:12px">${S.done} of ${S.total} tasks done · ${EPICS.length} epics</div></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--done)"></i>Done<b>${S.done}</b></span>
+      <span><i class="dot" style="background:var(--doing)"></i>In progress<b>${S.doing}</b></span>
+      <span><i class="dot" style="background:var(--todo);border:1px solid var(--dim)"></i>Not started<b>${S.todo}</b></span>
+    </div>
+  </div>
+  ${bar(S, 'big-bar')}
+  <div class="discs">${Object.keys(DISC).map((d) => {
+    const s = stats(all.filter((t) => t[1] === d));
+    return `<div><div class="disc-top">${tag(d)}<span>${DISC[d][0]}</span><span class="p">${s.pct}%</span></div>
+      <div class="thin"><span style="width:${s.pct}%;background:${color(DISC[d][1])}"></span></div>
+      <div class="disc-sub">${s.done} of ${s.total} done</div></div>`;
+  }).join('')}</div>`;
+
+document.getElementById('since').innerHTML = `
+  <h2>Since Mon 30 Nov</h2>
+  <div class="counts">
+    <div class="count"><b style="color:var(--done)">3</b><span>Done</span></div>
+    <div class="count"><b style="color:var(--doing)">6</b><span>Started</span></div>
+    <div class="count"><b>1</b><span>Added</span></div>
+    <div class="count"><b style="color:var(--muted)">1</b><span>Closed</span></div>
+  </div>`;
+
+document.getElementById('feed').innerHTML = `
+  <h2>All changes since Mon 30 Nov</h2>
+  <ul class="feed">${FEED.map(([day, items]) =>
+    `<li class="day">${day}</li>` + items.map(([t, v, n, to]) => `<li class="item"><span class="t mono">${t}</span><span>${v} <q>${n.trim()}</q>${to}</span></li>`).join('')
+  ).join('')}</ul>`;
+
+const counts = Object.fromEntries(Object.keys(DISC).map((d) => [d, all.filter((t) => t[1] === d).length]));
+document.getElementById('controls').innerHTML = `
+  <button class="chip" data-filter="all" aria-pressed="true">All<span class="n">${all.length}</span></button>
+  ${Object.keys(DISC).map((d) => `<button class="chip" data-filter="${d}" aria-pressed="false"><i class="dot" style="background:${color(DISC[d][1])};border-radius:50%;width:6px;height:6px"></i>${DISC[d][0]}<span class="n">${counts[d]}</span></button>`).join('')}
+  <span class="spacer"></span>
+  <label class="switch"><input type="checkbox" id="changed"> Only changed since 30 Nov</label>
+  <button class="link" id="expand">Expand all</button>
+  <button class="link" id="collapse">Collapse all</button>`;
+
+document.getElementById('epics').innerHTML = EPICS.map(([name, ts], i) => {
+  const s = stats(ts);
+  return `<details class="epic">
+    <summary><span class="idx mono">${String(i + 1).padStart(2, '0')}</span><span class="ename">${name}<small>${ts.length} tasks</small></span>${bar(s)}<span class="epct">${s.pct}%</span></summary>
+    <ul class="tasks">${ts.map(([st, d, title, change, notes, comment]) => `
+      <li class="task s${st}" data-d="${d}" data-changed="${change ? 1 : 0}">
+        ${tag(d)}<span class="title">${title}${change ? `<span class="changed">${change}</span>` : ''}</span><span class="status"><i></i>${LABEL[st]}</span>
+        ${notes ? `<div class="notes">${notes}</div>` : ''}
+        ${comment ? `<div class="comment"><time>${comment[0]}</time>${comment[1]}</div>` : ''}
+      </li>`).join('')}</ul>
+  </details>`;
+}).join('') + '<div class="empty" hidden>No tasks match these filters.</div>';
+
+let filter = 'all';
+const onlyChanged = document.getElementById('changed');
+function apply() {
+  let any = false;
+  document.querySelectorAll('details.epic').forEach((ep) => {
+    let visible = 0;
+    ep.querySelectorAll('.task').forEach((t) => {
+      const show = (filter === 'all' || t.dataset.d === filter) && (!onlyChanged.checked || t.dataset.changed === '1');
+      t.hidden = !show;
+      visible += show;
+    });
+    ep.hidden = !visible;
+    any ||= visible > 0;
+  });
+  document.querySelector('.empty').hidden = any;
+}
+document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+  filter = b.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  apply();
+}));
+onlyChanged.addEventListener('change', () => {
+  if (onlyChanged.checked) document.querySelectorAll('details.epic').forEach((e) => (e.open = true));
+  apply();
+});
+document.getElementById('expand').onclick = () => document.querySelectorAll('details.epic').forEach((e) => (e.open = true));
+document.getElementById('collapse').onclick = () => document.querySelectorAll('details.epic').forEach((e) => (e.open = false));
+</script>
+</body>
+</html>
