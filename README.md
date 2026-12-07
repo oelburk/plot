@@ -106,11 +106,15 @@ Drag `Plot.app` into `/Applications` to keep it. Requires the Rust toolchain (`r
 
 ### Release
 
-Bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, commit, then tag and push:
+From an up-to-date, clean `main`:
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+npm run release              # patch bump of the latest v* tag, e.g. 0.4.0 → 0.4.1
+npm run release -- minor     # or major, or an exact version like 1.0.0
+npm run release -- --dry-run # show what would happen, change nothing
 ```
+
+The script writes the new version into `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and both lockfiles, commits `chore: release X.Y.Z`, tags `vX.Y.Z` and asks before pushing `main` and the tag. Pushing the tag starts the Release workflow.
 
 The Release workflow builds a universal `.dmg` and publishes it on the GitHub Releases page, together with a signed update bundle and the `latest.json` that installed apps check.
 
